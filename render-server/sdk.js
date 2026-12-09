@@ -3,13 +3,18 @@ import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 
 const { Pool } = pg;
-const dbHost = process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL).hostname : '';
+const connectionUrl = process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL) : null;
+// Make certificate verification explicit, including across pg major versions.
+if (connectionUrl && ['prefer', 'require', 'verify-ca'].includes(connectionUrl.searchParams.get('sslmode'))) {
+  connectionUrl.searchParams.set('sslmode', 'verify-full');
+}
+const dbHost = connectionUrl?.hostname || '';
 const localDb = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(dbHost);
 const useSsl = process.env.PGSSLMODE === 'disable' ? false : process.env.PGSSLMODE === 'require' ? true : !localDb;
 export const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: connectionUrl?.toString(),
   max: 12,
-  ssl: useSsl ? { rejectUnauthorized: false } : false
+  ssl: useSsl ? { rejectUnauthorized: true } : false
 });
 const query = (sql, params=[]) => pool.query(sql, params);
 export const db = {
@@ -31,6 +36,8 @@ export const db = {
           throw new Error('voucher_already_used');
         if (/^UPDATE\s+rewards\s+SET\s+stock\s*=\s*stock\s*-\s*1/i.test(item.sql.trim()) && result.rowCount !== 1)
           throw new Error('out_of_stock');
+        if (item.requireTrue && result.rows[0]?.ok !== true)
+          throw new Error(item.requireTrue);
         results.push(result);
       }
       await client.query('COMMIT');

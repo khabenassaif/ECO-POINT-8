@@ -31,6 +31,8 @@ app.use(helmet({contentSecurityPolicy:false,crossOriginEmbedderPolicy:false}));
 app.use(express.json({limit:'1mb'}));
 app.use(express.urlencoded({extended:false,limit:'1mb'}));
 app.use(cookieParser());
+// Session and member responses must never be cached by browsers or proxies.
+app.use('/api', (req,res,next)=>{ res.setHeader('Cache-Control','private, no-store'); next(); });
 
 // Preview may display the public site before Neon and authentication are configured.
 // No mock balances, reports or login sessions are created.
@@ -166,6 +168,8 @@ app.get('*',(req,res)=>res.sendFile(join(publicRoot,'index.html')));
 app.use((error,req,res,next)=>{
   console.error('Eco-Point API error:',error?.message||error);
   if(res.headersSent)return next(error);
+  if(error.type==='entity.parse.failed')return res.status(400).json({error:'JSON permintaan tidak valid.'});
+  if(error.type==='entity.too.large')return res.status(413).json({error:'Permintaan terlalu besar.'});
   if(error instanceof multer.MulterError)return res.status(413).json({error:'Berkas terlalu besar atau jumlah berkas melebihi batas.'});
   res.status(error?.status===503?503:500).json({error:error?.status===503?error.message:'Terjadi kesalahan server. Silakan coba lagi.'});
 });

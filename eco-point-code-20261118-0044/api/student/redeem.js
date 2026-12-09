@@ -27,10 +27,10 @@ export default async function(req,res){
  const rid=crypto.randomUUID();
  try{
   await db.transaction([
-   {sql:"UPDATE rewards SET stock=stock-1,updated_at=NOW() WHERE id=$1",params:[rewardId]},
+   {sql:"UPDATE rewards SET stock=stock-1,updated_at=NOW() WHERE id=$1 AND stock>0 AND is_active=true",params:[rewardId]},
    {sql:"INSERT INTO redemptions (id,user_id,reward_id,points_cost,status,idempotency_key) VALUES ($1,$2,$3,$4,'pending',$5)",params:[rid,uid,rewardId,Number(reward.point_cost),idem]},
    {sql:"INSERT INTO point_transactions (user_id,type,points,redemption_id,reason) VALUES ($1,'redemption',$2,$3,$4)",params:[uid,-Number(reward.point_cost),rid,"Penukaran "+reward.name]},
-   {sql:"SELECT CASE WHEN (SELECT COALESCE(SUM(points),0) FROM point_transactions WHERE user_id=$1) >= 0 THEN 1 ELSE 1/0 END",params:[uid]},
+   {sql:"SELECT COALESCE(SUM(points),0) >= 0 AS ok FROM point_transactions WHERE user_id=$1",params:[uid],requireTrue:"insufficient_points"},
    {sql:"INSERT INTO notifications (user_id,title,body,type) VALUES ($1,$2,$3,$4)",params:[uid,"Penukaran dibuat","Permintaan penukaran "+reward.name+" sedang diproses.","redemption_created"]}
   ]);
   return res.status(201).json({redemption:{id:rid,status:"pending",points_cost:Number(reward.point_cost)}});
