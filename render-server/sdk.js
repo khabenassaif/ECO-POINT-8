@@ -66,7 +66,7 @@ export const storage = {
 export const config = {
   async get(key) {
     if(key==='max_upload_mb') return Number(process.env.MAX_UPLOAD_MB || 8);
-    if(key==='report_points') return 10;
+    if(key==='report_points') return 5;
     return undefined;
   }
 };

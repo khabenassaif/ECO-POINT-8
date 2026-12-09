@@ -36,9 +36,8 @@ export default async function(req,res){
     }
   }
   if(type==="category"){
-    const id=txt(req.body?.id,80), name=txt(req.body?.name,160), description=txt(req.body?.description,1200)||null, points=Math.max(0,Math.round(num(req.body?.points)||0)), active=bool(req.body?.is_active);
+    const id=txt(req.body?.id,80), name=txt(req.body?.name,160), description=txt(req.body?.description,1200)||null, points=5, active=bool(req.body?.is_active);
     if(!name) return res.status(400).json({error:"Nama kategori wajib."});
-    if(points<5||points>10) return res.status(400).json({error:"Poin per kategori sampah harus antara 5 dan 10."});
     if(req.method==="POST"){
       const x=await db.query("INSERT INTO waste_categories (name,description,points,is_active) VALUES ($1,$2,$3,$4) RETURNING *",[name,description,points,active]); return res.status(201).json({item:x.rows[0]});
     }
