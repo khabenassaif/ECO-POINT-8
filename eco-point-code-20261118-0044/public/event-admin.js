@@ -22,10 +22,24 @@ async function get(){
 function list(rows){
 return '<div class="eco-admin-ranking">'+(rows?.length?rows.slice(0,10).map(x=>'<div><b>#'+x.rank+'</b><strong>'+esc(x.full_name)+'</strong><span>'+Number(x.points).toLocaleString('id-ID')+' poin · '+x.reports+' laporan</span></div>').join(''):'<p>Belum ada peserta dengan poin yang disetujui selama periode ini.</p>')+'</div>';
 }
+function closedSummary(closure){
+ const winners=closure.winners.map(winner=>{
+  const points=winner.points===null?'Poin belum terverifikasi':Number(winner.points).toLocaleString('id-ID')+' poin';
+  return '<div><b>Juara '+winner.rank+'</b><strong>'+esc(winner.full_name)+'</strong><span>'+points+'</span></div>';
+ }).join('');
+ return '<section class="eco-admin-event-card"><div class="eco-admin-event-head">'+
+  '<h2>Acara telah ditutup</h2><p><strong>'+Number(closure.total_participants).toLocaleString('id-ID')+'</strong> peserta mengirim laporan selama acara.</p></div>'+
+  '<div class="eco-admin-event-leaderboard"><h3>Pemenang yang ditetapkan panitia</h3>'+
+  (winners?'<div class="eco-admin-ranking">'+winners+'</div>':'<p>Nama pemenang belum tersedia.</p>')+'</div></section>';
+}
 async function settings(){
  const host=document.getElementById('ecoAdminEventSettings');if(!host)return;
  try{
   const d=await get(),c=d.config;
+  if(d.closure){
+   host.innerHTML=closedSummary(d.closure)+'<section class="eco-admin-event-card"><h3>Peringkat berdasarkan laporan disetujui</h3>'+list(d.leaderboard)+'</section>';
+   return;
+  }
   host.innerHTML='<section class="eco-admin-event-card"><div class="eco-admin-event-head"><span>🏆 EVENT TOP 3</span><h2>Pengaturan periode & pengumuman</h2><p>Ganti tanggal mulai, tenggat, dan pengumuman. Waktu menggunakan WIB (Jakarta).</p></div>'+
    '<form id="ecoAdminEventForm"><label>Nama kompetisi<input name="title" maxlength="120" value="'+esc(c.title)+'" required></label>'+
    '<label>Tanggal mulai<input name="starts_at" type="datetime-local" value="'+local(c.starts_at)+'" required></label>'+
@@ -54,10 +68,10 @@ async function rewards(){
  try{
   const d=await get();
   const p=[['Mouse JETE MO106',1],['Earphone JETE Eazy 3',2],['Mousepad JETE',3]];
-  host.innerHTML='<h2>🏆 Tiga hadiah utama</h2><p>Pemenang ditentukan berdasarkan poin yang diverifikasi selama periode. Hadiah tidak bisa ditukar langsung.</p>'+
+  host.innerHTML='<h2>🏆 Tiga hadiah utama</h2><p>Panitia akan menghubungi pemenang untuk penyerahan hadiah.</p>'+
    '<div class="eco-admin-prize-gallery">'+p.map(([n,i])=>'<div><span>JUARA '+i+'</span>'+prizePhoto(i,n)+'<b>'+esc(n)+'</b></div>').join('')+'</div>'+
-   '<p><strong>Pengumuman:</strong> '+nice(d.config.announcement_at)+'</p>'+
-   '<a href="/admin/?tab=settings" class="btn ghost">Ubah tenggat & jadwal →</a>'+
+   (d.closure?closedSummary(d.closure):'<p><strong>Pengumuman:</strong> '+nice(d.config.announcement_at)+'</p>'+
+   '<a href="/admin/?tab=settings" class="btn ghost">Ubah tenggat & jadwal →</a>')+
    '<h3>Peringkat saat ini</h3>'+list(d.leaderboard);
  }catch(e){host.textContent=e.message}
 }
@@ -65,6 +79,7 @@ async function overview(){
  const host=document.getElementById('ecoAdminContestOverview');if(!host)return;
  try{
   const d=await get();
+  if(d.closure){host.innerHTML=closedSummary(d.closure);return;}
   host.innerHTML='<div class="eco-admin-event-overview"><strong>🏆 Top 3 Challenge</strong><span>Tenggat: '+nice(d.config.ends_at)+'</span><span>Pengumuman: '+nice(d.config.announcement_at)+'</span><a href="/admin/?tab=settings">Atur tanggal →</a></div>'+'<div class="eco-admin-overview-photos" aria-label="Hadiah Top 3">'+[['Mouse JETE MO106',1],['Earphone JETE Eazy 3',2],['Mousepad JETE',3]].map(([name,i])=>prizePhoto(i,name,true)).join('')+'</div>'+list(d.leaderboard.slice(0,3));
  }catch(e){host.textContent='Tidak dapat memuat peringkat kompetisi.'}
 }

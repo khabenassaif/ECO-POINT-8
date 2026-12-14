@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { db, mediaSignature } from './sdk.js';
 import { initializeDatabase } from './bootstrap.js';
 import { registerPasswordAuth } from './password-auth.js';
+import { eventClosedAt } from './event-closure.js';
 
 const app=express();
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','eco-point-code-20261118-0044');
@@ -33,6 +34,12 @@ app.use(express.urlencoded({extended:false,limit:'1mb'}));
 app.use(cookieParser());
 // Session and member responses must never be cached by browsers or proxies.
 app.use('/api', (req,res,next)=>{ res.setHeader('Cache-Control','private, no-store'); next(); });
+if(eventClosedAt) {
+  app.use('/api',(req,res,next)=>{
+    if(/^\/admin\//i.test(req.path)) return next();
+    return res.status(403).json({code:'event_closed',error:'Acara Eco-Point telah ditutup.'});
+  });
+}
 
 // Preview may display the public site before Neon and authentication are configured.
 // No mock balances, reports or login sessions are created.
@@ -53,6 +60,7 @@ app.get('/healthz',async(req,res)=>{
   catch {res.status(503).json({ok:false});}
 });
 app.use(async(req,res,next)=>{
+  if(eventClosedAt) return next();
   const raw=req.cookies?.eco_member_session;
   if(raw && /^[0-9a-f]{64}$/.test(raw)){
     try {
@@ -161,10 +169,20 @@ for(const name of apiRoutes) {
     }catch(e){next(e);}
   });
 }
+if(eventClosedAt) {
+  app.all('/api/*',(req,res)=>res.status(404).json({error:'not_found'}));
+  app.get(['/admin','/admin/index.html'],(req,res)=>res.set('Cache-Control','no-store').sendFile(join(publicRoot,'admin','index.html')));
+  app.get('*',(req,res,next)=>{
+    if(/\.(?:css|js|webp|svg|png|jpe?g|woff2)$/i.test(req.path)) return next();
+    return res.set('Cache-Control','no-store').sendFile(join(root,'event-closed.html'));
+  });
+}
 app.use(express.static(publicRoot,{index:false,extensions:['html'],dotfiles:'deny'}));
-app.get('/login',(req,res)=>res.sendFile(join(publicRoot,'login.html')));
-app.get(['/admin','/admin/'],(req,res)=>res.sendFile(join(publicRoot,'admin','index.html')));
-app.get('*',(req,res)=>res.sendFile(join(publicRoot,'index.html')));
+if(!eventClosedAt) {
+  app.get('/login',(req,res)=>res.sendFile(join(publicRoot,'login.html')));
+  app.get(['/admin','/admin/'],(req,res)=>res.sendFile(join(publicRoot,'admin','index.html')));
+  app.get('*',(req,res)=>res.sendFile(join(publicRoot,'index.html')));
+}
 app.use((error,req,res,next)=>{
   console.error('Eco-Point API error:',error?.message||error);
   if(res.headersSent)return next(error);
