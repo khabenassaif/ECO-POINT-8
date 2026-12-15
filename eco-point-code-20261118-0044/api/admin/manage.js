@@ -1,4 +1,5 @@
 import { db, storage } from "../../../render-server/sdk.js";
+import { eventClosedAt, simulatedPoints } from "../../../render-server/event-closure.js";
 import { requireEcoAdmin } from "../../lib/admin-access.js";
 import crypto from "node:crypto";
 
@@ -20,7 +21,9 @@ export default async function(req,res){
       db.query("SELECT p.user_id,p.full_name,p.email,p.student_id,p.created_at,COALESCE(SUM(t.points),0)::int points FROM eco_profiles p LEFT JOIN point_transactions t ON t.user_id=p.user_id GROUP BY p.user_id ORDER BY p.created_at DESC LIMIT 200"),
       db.query("SELECT t.*,p.full_name FROM point_transactions t LEFT JOIN eco_profiles p ON p.user_id=t.user_id ORDER BY t.created_at DESC LIMIT 200")
     ]);
-    return res.json({domains:domains.rows,categories:categories.rows,locations:locations.rows,rewards:rewards.rows,students:students.rows,transactions:transactions.rows});
+    const data={domains:domains.rows,categories:categories.rows,locations:locations.rows,rewards:rewards.rows,students:students.rows,transactions:transactions.rows};
+    if(eventClosedAt) data.simulated_points=simulatedPoints;
+    return res.json(data);
   }
   const type=txt(req.body?.type,30);
   if(type==="domain"){
