@@ -27,10 +27,10 @@ function simulatedRanking(winners,samplePoints){
  const rows=samplePoints.map((points,i)=>{
   const rank=i+1;
   const name=rank<=3?winners.find(winner=>winner.rank===rank)?.full_name||'Juara '+rank:sampleNames[i-3];
-  return '<div><b>#'+rank+'</b><strong>'+esc(name)+'</strong><span>'+points+' poin demo</span></div>';
+  return '<div><b>#'+rank+'</b><strong>'+esc(name)+'</strong><span>'+points+' poin</span></div>';
  }).join('');
- return '<details open class="eco-admin-event-leaderboard"><summary><strong>Poin demo untuk 10 member</strong></summary>'+
-  '<p>Nama peringkat 4–10 adalah nama contoh.</p><div class="eco-admin-ranking">'+rows+'</div></details>';
+ return '<details open class="eco-admin-event-leaderboard"><summary><strong>Poin untuk 10 member</strong></summary>'+
+  '<p>Angka poin dan nama peringkat 4–10 adalah contoh.</p><div class="eco-admin-ranking">'+rows+'</div></details>';
 }
 function closedSummary(closure,showSimulation=false){
  const winners=closure.winners.map(winner=>{

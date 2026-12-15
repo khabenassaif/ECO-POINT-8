@@ -29,7 +29,7 @@ export function renderClosedEvent(template) {
     <li class="prize-card">
       <span class="place">Juara ${place}</span>
       <h2>${winners[index].replace(/[&<>"']/g, character => escaped[character])}</h2>
-      <p class="score"><strong>${simulatedPoints[index]}</strong> poin demo</p>
+      <p class="score"><strong>${simulatedPoints[index]}</strong> poin</p>
       <figure>
         <img src="${image}" alt="" width="640" height="640">
         <figcaption>Mendapatkan <strong>${name}</strong></figcaption>
@@ -37,6 +37,6 @@ export function renderClosedEvent(template) {
     </li>`).join('');
   return template.replace('{{EVENT_RESULTS}}', () => `
     <h1>Selamat untuk para juara!</h1>
-    <p class="message">Acara telah ditutup. Panitia akan menghubungi para juara untuk penyerahan hadiah.</p>
+    <p class="message">Acara telah ditutup. Panitia akan menghubungi para juara untuk penyerahan hadiah. Angka poin di bawah adalah angka contoh.</p>
     <ol class="podium" aria-label="Juara Eco-Point">${cards}</ol>`);
 }

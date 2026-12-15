@@ -305,7 +305,7 @@ function renderStudents(d){
   students.push(...demoNames.slice(students.length,scores.length).map(full_name=>({full_name,email:'—'})));
  }
  const description=scores
-  ?'Nama pada baris tanpa email dan tanggal bergabung adalah nama fiktif.'
+  ?'Angka poin adalah contoh. Nama pada baris tanpa email dan tanggal bergabung adalah nama fiktif.'
   :'Data pribadi yang ditampilkan di area admin hanya digunakan untuk operasional Eco-Point.';
  const rows=students.map((student,i)=>{
   const points=scores ? (scores[i]??'—') : student.points;
@@ -314,7 +314,7 @@ function renderStudents(d){
  }).join('');
  root.innerHTML=head('USERS','Student directory.',description)+
   `<div class="admin-table-shell"><table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Student ID</th>
-   <th>${scores?'Points (demo)':'Points'}</th><th>Member Since</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+   <th>Points</th><th>Member Since</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function renderTransactions(d){root.innerHTML=head('POINT TRANSACTIONS','Audit the ledger.','Ledger transaksi merupakan sumber kebenaran saldo Eco-Points.')+`<div class="admin-table-shell"><table class="admin-table"><thead><tr><th>Student</th><th>Type</th><th>Points</th><th>Reason</th><th>Timestamp</th></tr></thead><tbody>${d.transactions.map(x=>`<tr><td>${esc(x.full_name||x.user_id)}</td><td>${esc(x.type)}</td><td><b style="color:${x.points>=0?'var(--primary)':'var(--danger)'}">${x.points>0?'+':''}${x.points}</b></td><td>${esc(x.reason||'')}</td><td>${fmt(x.created_at)}</td></tr>`).join('')}</tbody></table></div>`}
 function renderSettings(d){root.innerHTML='<div id="ecoAdminEventSettings"></div>'+head('SETTINGS','Access configuration.','Domain institusi tidak di-hardcode. Tambahkan hanya domain resmi yang telah dikonfirmasi.','<button class="btn primary" id="addDomain">+ Add Domain</button>')+`<div class="settings-grid"><section class="setting-card"><h3>Institutional email domains</h3><p>Mahasiswa hanya dapat memakai fitur privat jika domain email mereka terdapat pada daftar ini.</p><div class="admin-card-list">${d.domains.length?d.domains.map(x=>`<div class="admin-row"><b>@${esc(x.domain)}</b><button class="btn ghost" data-del-domain="${esc(x.domain)}">Remove</button></div>`).join(''):empty('Belum ada domain. Fitur mahasiswa tetap terkunci.')}</div></section><section class="setting-card"><h3>Google Authentication</h3><p>Google Sign-In membutuhkan custom domain terverifikasi dan OAuth client milik pemilik proyek pada Hatchable Setup.</p><a class="btn ghost" href="https://hatchable.com/console/projects/eco-point" target="_blank" rel="noopener">Open Hatchable Setup ↗</a></section></div>`;window.EcoAdminContest.settings();document.querySelector('#addDomain').onclick=()=>editor('Add institutional domain',`<div class="field"><label>Official domain</label><input name="domain" placeholder="example.ac.id" required></div>`,fd=>api('/api/admin/manage',{method:'POST',body:JSON.stringify({type:'domain',domain:fd.get('domain')})}));document.querySelectorAll('[data-del-domain]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove this domain?'))return;await api('/api/admin/manage',{method:'DELETE',body:JSON.stringify({type:'domain',domain:b.dataset.delDomain})});toast('Domain dihapus.');render()})}
