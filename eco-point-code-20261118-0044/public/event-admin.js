@@ -22,7 +22,18 @@ async function get(){
 function list(rows){
 return '<div class="eco-admin-ranking">'+(rows?.length?rows.slice(0,10).map(x=>'<div><b>#'+x.rank+'</b><strong>'+esc(x.full_name)+'</strong><span>'+Number(x.points).toLocaleString('id-ID')+' poin · '+x.reports+' laporan</span></div>').join(''):'<p>Belum ada peserta dengan poin yang disetujui selama periode ini.</p>')+'</div>';
 }
-function closedSummary(closure){
+function simulatedRanking(winners){
+ const samplePoints=[185,160,145,130,115,110,95,75,65,60];
+ const sampleNames=['Dimas Pratama','Nabila Putri','Rizky Saputra','Aulia Rahma','Fajar Maulana','Intan Sari','Bagas Aditya'];
+ const rows=samplePoints.map((points,i)=>{
+  const rank=i+1;
+  const name=rank<=3?winners.find(winner=>winner.rank===rank)?.full_name||'Juara '+rank:sampleNames[i-3];
+  return '<div><b>#'+rank+'</b><strong>'+esc(name)+'</strong><span>'+points+' poin simulasi</span></div>';
+ }).join('');
+ return '<details class="eco-admin-event-leaderboard"><summary><strong>Simulasi poin untuk 10 member</strong></summary>'+
+  '<p>Angka ini untuk demo. Nama peringkat 4–10 adalah nama contoh.</p><div class="eco-admin-ranking">'+rows+'</div></details>';
+}
+function closedSummary(closure,showSimulation=false){
  const winners=closure.winners.map(winner=>{
   const points=winner.points===null?'Poin belum terverifikasi':Number(winner.points).toLocaleString('id-ID')+' poin';
   return '<div><b>Juara '+winner.rank+'</b><strong>'+esc(winner.full_name)+'</strong><span>'+points+'</span></div>';
@@ -30,7 +41,8 @@ function closedSummary(closure){
  return '<section class="eco-admin-event-card"><div class="eco-admin-event-head">'+
   '<h2>Acara telah ditutup</h2><p><strong>'+Number(closure.total_participants).toLocaleString('id-ID')+'</strong> peserta mengirim laporan selama acara.</p></div>'+
   '<div class="eco-admin-event-leaderboard"><h3>Pemenang yang ditetapkan panitia</h3>'+
-  (winners?'<div class="eco-admin-ranking">'+winners+'</div>':'<p>Nama pemenang belum tersedia.</p>')+'</div></section>';
+  (winners?'<div class="eco-admin-ranking">'+winners+'</div>':'<p>Nama pemenang belum tersedia.</p>')+'</div>'+
+  (showSimulation?'<hr>'+simulatedRanking(closure.winners):'')+'</section>';
 }
 async function settings(){
  const host=document.getElementById('ecoAdminEventSettings');if(!host)return;
@@ -79,7 +91,7 @@ async function overview(){
  const host=document.getElementById('ecoAdminContestOverview');if(!host)return;
  try{
   const d=await get();
-  if(d.closure){host.innerHTML=closedSummary(d.closure);return;}
+  if(d.closure){host.innerHTML=closedSummary(d.closure,true);return;}
   host.innerHTML='<div class="eco-admin-event-overview"><strong>🏆 Top 3 Challenge</strong><span>Tenggat: '+nice(d.config.ends_at)+'</span><span>Pengumuman: '+nice(d.config.announcement_at)+'</span><a href="/admin/?tab=settings">Atur tanggal →</a></div>'+'<div class="eco-admin-overview-photos" aria-label="Hadiah Top 3">'+[['Mouse JETE MO106',1],['Earphone JETE Eazy 3',2],['Mousepad JETE',3]].map(([name,i])=>prizePhoto(i,name,true)).join('')+'</div>'+list(d.leaderboard.slice(0,3));
  }catch(e){host.textContent='Tidak dapat memuat peringkat kompetisi.'}
 }
