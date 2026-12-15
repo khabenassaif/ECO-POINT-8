@@ -4,12 +4,13 @@ import cookieParser from 'cookie-parser';
 import multer from 'multer';
 import nodemailer from 'nodemailer';
 import crypto from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { db, mediaSignature } from './sdk.js';
 import { initializeDatabase } from './bootstrap.js';
 import { registerPasswordAuth } from './password-auth.js';
-import { eventClosedAt } from './event-closure.js';
+import { eventClosedAt, renderClosedEvent } from './event-closure.js';
 
 const app=express();
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','eco-point-code-20261118-0044');
@@ -170,11 +171,12 @@ for(const name of apiRoutes) {
   });
 }
 if(eventClosedAt) {
+  const closedPage=renderClosedEvent(await readFile(join(root,'event-closed.html'),'utf8'));
   app.all('/api/*',(req,res)=>res.status(404).json({error:'not_found'}));
   app.get(['/admin','/admin/index.html'],(req,res)=>res.set('Cache-Control','no-store').sendFile(join(publicRoot,'admin','index.html')));
   app.get('*',(req,res,next)=>{
     if(/\.(?:css|js|webp|svg|png|jpe?g|woff2)$/i.test(req.path)) return next();
-    return res.set('Cache-Control','no-store').sendFile(join(root,'event-closed.html'));
+    return res.set('Cache-Control','no-store').send(closedPage);
   });
 }
 app.use(express.static(publicRoot,{index:false,extensions:['html'],dotfiles:'deny'}));

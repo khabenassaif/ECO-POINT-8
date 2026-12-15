@@ -1,11 +1,7 @@
 import { db } from "../../../render-server/sdk.js";
+import { contestPrizes as prizes } from "../../../render-server/event-closure.js";
 export const access="public";
 export const methods=["GET"];
-const prizes=[
- {place:1,name:"Mouse JETE MO106",image:"/images/jete-mouse.webp",label:"JUARA 1"},
- {place:2,name:"Earphone JETE Eazy 3",image:"/images/jete-earphone.webp",label:"JUARA 2"},
- {place:3,name:"Mousepad JETE",image:"/images/jete-mousepad.webp",label:"JUARA 3"}
-];
 function alias(name,number){
  const parts=String(name||"").trim().split(/\s+/).filter(Boolean);
  const first=(parts[0]||"Peserta").slice(0,16);

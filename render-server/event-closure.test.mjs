@@ -7,12 +7,12 @@ process.env.DATABASE_URL = 'postgres://test:test@localhost/test';
 process.env.SESSION_SECRET = 'local-test-secret-not-used-in-production';
 process.env.ADMIN_ACCESS_CODE = 'local-test-admin';
 process.env.ECO_POINT_EVENT_CLOSED_AT = '2026-12-15T00:00:00+07:00';
-process.env.ECO_POINT_EVENT_WINNERS = JSON.stringify(['Fixture One', 'Fixture Two', 'Fixture Three']);
+process.env.ECO_POINT_EVENT_WINNERS = JSON.stringify(['Fixture One', 'Fixture Two & Co.', 'Fixture Three']);
 
 const { db } = await import('./sdk.js');
 const { default: app } = await import('./index.js');
 
-test('closure blocks participant routes and keeps results behind verified admin sessions', async () => {
+test('closure displays the public podium without enabling participant actions or exposing admin data', async () => {
   const originalQuery = db.query;
   db.query = async (sql, params) => {
     if (sql.includes('FROM eco_admin_code_sessions')) return { rows: [{ username: 'Operator' }] };
@@ -35,8 +35,10 @@ test('closure blocks participant routes and keeps results behind verified admin 
       const response = await request(path);
       assert.equal(response.status, 200);
       const html = await response.text();
-      assert.match(html, /Pemenang segera diumumkan/);
-      assert.doesNotMatch(html, /Fixture One/);
+      assert.match(html, /Selamat untuk para juara!/);
+      assert.match(html, /Juara 1<\/span>\s+<h2>Fixture One<\/h2>\s+<p class="score"><strong>185<\/strong> poin simulasi[\s\S]+Mouse JETE MO106/);
+      assert.match(html, /Juara 2<\/span>\s+<h2>Fixture Two &amp; Co\.<\/h2>\s+<p class="score"><strong>160<\/strong> poin simulasi[\s\S]+Earphone JETE Eazy 3/);
+      assert.match(html, /Juara 3<\/span>\s+<h2>Fixture Three<\/h2>\s+<p class="score"><strong>145<\/strong> poin simulasi[\s\S]+Mousepad JETE/);
     }
     for (const [path, method] of [
       ['/api/auth/password/login', 'POST'], ['/api/auth/password/register', 'POST'],
@@ -57,9 +59,10 @@ test('closure blocks participant routes and keeps results behind verified admin 
       total_participants: 9,
       winners: [
         { rank: 1, full_name: 'Fixture One', points: 35 },
-        { rank: 2, full_name: 'Fixture Two', points: null },
+        { rank: 2, full_name: 'Fixture Two & Co.', points: null },
         { rank: 3, full_name: 'Fixture Three', points: null }
-      ]
+      ],
+      simulated_points: [185, 160, 145, 130, 115, 110, 95, 75, 65, 60]
     });
     assert.equal((await request('/api/admin/event', { method: 'PUT', headers })).status, 409);
   } finally {

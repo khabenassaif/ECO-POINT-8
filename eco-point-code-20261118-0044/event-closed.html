@@ -3,30 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Informasi penutupan Eco-Point Top 3 Challenge.">
-  <title>Acara Ditutup | Eco-Point</title>
+  <meta name="description" content="Pengumuman Eco-Point Top 3 Challenge dan informasi hadiah.">
+  <title>Eco-Point Top 3 Challenge</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 1.5rem;
-      background: #edf5ed; color: #16372b; font-family: system-ui, sans-serif; }
-    main { width: min(100%, 39rem); padding: clamp(1.75rem, 7vw, 3.75rem); background: #fff;
-      border: 1px solid #cadad0; border-top: .375rem solid #216647; border-radius: 1.5rem; }
+    body { margin: 0; min-height: 100svh; background: #edf5ed; color: #16372b;
+      font-family: system-ui, sans-serif; }
+    main { width: min(100% - 2rem, 68rem); margin: 0 auto; padding: 1.5rem 0 3rem; }
+    header { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between;
+      gap: .75rem; padding-bottom: 1rem; border-bottom: 1px solid #cadad0; }
     img { display: block; max-width: 100%; height: auto; }
-    .event { margin: 1.75rem 0 .5rem; font-weight: 650; color: #2f6250; }
-    h1 { margin: 0; font-size: clamp(2rem, 7vw, 3.25rem); line-height: 1.08; letter-spacing: -.035em; }
-    .message { margin: 1rem 0 1.75rem; max-width: 31rem; color: #3c564b; line-height: 1.65; }
+    .event { margin: clamp(1.75rem, 5vw, 3.5rem) auto .5rem; text-align: center; font-weight: 650; color: #2f6250; }
+    h1 { margin: 0; text-align: center; font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.08; letter-spacing: -.035em; }
+    .message { margin: 1rem auto 1.75rem; max-width: 37rem; text-align: center; color: #3c564b; line-height: 1.65; }
+    .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem;
+      margin: 0; padding: 0; list-style: none; }
+    .prize-card { display: grid; grid-template-rows: auto auto auto 1fr; align-content: start; gap: .65rem;
+      padding: clamp(1rem, 2.3vw, 1.5rem); border: 1px solid #cadad0; border-radius: 1rem; background: #fff; }
+    .prize-card:first-child { border-color: #b68d44; background: #fffcf4; }
+    .place { justify-self: start; padding: .3rem .65rem; border-radius: .45rem; background: #eaf3e9;
+      font-size: .9rem; font-weight: 750; }
+    .prize-card:first-child .place { background: #f9e9c2; color: #644607; }
+    h2 { margin: 0; min-height: 2.4em; font-size: clamp(1.2rem, 2.2vw, 1.55rem); line-height: 1.2; overflow-wrap: anywhere; }
+    .score { margin: 0; color: #3c564b; }
+    .score strong { font-size: 1.25rem; color: #16372b; }
+    figure { margin: .35rem 0 0; }
+    figure img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .65rem; }
+    figcaption { margin-top: .75rem; line-height: 1.4; }
+    figcaption strong { display: block; }
     a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .5rem .9rem;
-      border: 1px solid #abc3b3; border-radius: .625rem; color: #184d38; font-weight: 650; }
+      border: 1px solid #abc3b3; border-radius: .625rem; color: #184d38; font-weight: 650; text-decoration: none; }
     a:focus-visible { outline: 2px solid #216647; outline-offset: 4px; }
+    @media (max-width: 46rem) {
+      .podium { grid-template-columns: minmax(0, 28rem); justify-content: center; }
+      h2 { min-height: 0; }
+    }
   </style>
 </head>
 <body>
   <main>
-    <img src="/images/green-campus-logo.svg" alt="Telkom University Green Campus" width="170" height="69">
+    <header>
+      <img src="/images/green-campus-logo.svg" alt="Telkom University Green Campus" width="170" height="69">
+      <a href="/admin/">Masuk admin</a>
+    </header>
     <p class="event">Eco-Point Top 3 Challenge</p>
-    <h1>Acara telah ditutup</h1>
-    <p class="message">Terima kasih sudah berpartisipasi. Pemenang segera diumumkan dan akan dihubungi oleh panitia.</p>
-    <a href="/admin/">Masuk admin</a>
+    {{EVENT_RESULTS}}
   </main>
 </body>
 </html>

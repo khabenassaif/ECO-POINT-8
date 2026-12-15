@@ -1,5 +1,5 @@
 import { db } from "../../../render-server/sdk.js";
-import { configuredWinners, eventClosedAt } from "../../../render-server/event-closure.js";
+import { configuredWinners, eventClosedAt, simulatedPoints } from "../../../render-server/event-closure.js";
 import { requireEcoAdmin } from "../../lib/admin-access.js";
 export const access="public";
 export const methods=["GET","PUT"];
@@ -24,7 +24,7 @@ export default async function(req,res){
     const matches=rankings.filter(row=>normalizeName(row.full_name)===normalizeName(name));
     return {rank:i+1,full_name:name,points:matches.length===1?Number(matches[0].total_points):null};
   });
-  return res.json({config,leaderboard,closure:{total_participants:result.rows[0].total,winners}});
+  return res.json({config,leaderboard,closure:{total_participants:result.rows[0].total,winners,simulated_points:simulatedPoints}});
  }
  if(eventClosedAt)return res.status(409).json({error:"Jadwal kompetisi terkunci setelah acara ditutup."});
  const title=String(req.body?.title||"Eco-Point Top 3 Challenge").trim().slice(0,120);
