@@ -36,9 +36,9 @@ test('closure displays the public podium without enabling participant actions or
       assert.equal(response.status, 200);
       const html = await response.text();
       assert.match(html, /Selamat untuk para juara!/);
-      assert.match(html, /Juara 1<\/span>\s+<h2>Fixture One<\/h2>\s+<p class="score"><strong>185<\/strong> poin simulasi[\s\S]+Mouse JETE MO106/);
-      assert.match(html, /Juara 2<\/span>\s+<h2>Fixture Two &amp; Co\.<\/h2>\s+<p class="score"><strong>160<\/strong> poin simulasi[\s\S]+Earphone JETE Eazy 3/);
-      assert.match(html, /Juara 3<\/span>\s+<h2>Fixture Three<\/h2>\s+<p class="score"><strong>145<\/strong> poin simulasi[\s\S]+Mousepad JETE/);
+      assert.match(html, /Juara 1<\/span>\s+<h2>Fixture One<\/h2>\s+<p class="score"><strong>185<\/strong> poin demo[\s\S]+Mouse JETE MO106/);
+      assert.match(html, /Juara 2<\/span>\s+<h2>Fixture Two &amp; Co\.<\/h2>\s+<p class="score"><strong>160<\/strong> poin demo[\s\S]+Earphone JETE Eazy 3/);
+      assert.match(html, /Juara 3<\/span>\s+<h2>Fixture Three<\/h2>\s+<p class="score"><strong>145<\/strong> poin demo[\s\S]+Mousepad JETE/);
     }
     for (const [path, method] of [
       ['/api/auth/password/login', 'POST'], ['/api/auth/password/register', 'POST'],

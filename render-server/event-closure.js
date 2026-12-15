@@ -29,7 +29,7 @@ export function renderClosedEvent(template) {
     <li class="prize-card">
       <span class="place">Juara ${place}</span>
       <h2>${winners[index].replace(/[&<>"']/g, character => escaped[character])}</h2>
-      <p class="score"><strong>${simulatedPoints[index]}</strong> poin simulasi</p>
+      <p class="score"><strong>${simulatedPoints[index]}</strong> poin demo</p>
       <figure>
         <img src="${image}" alt="" width="640" height="640">
         <figcaption>Mendapatkan <strong>${name}</strong></figcaption>
