@@ -298,12 +298,14 @@ function renderStudents(d){
  const scores=d.simulated_points;
  const students=[...d.students];
  if(scores){
-  for(let i=students.length;i<scores.length;i++){
-   students.push({full_name:`Member contoh ${i+1}`,email:'—'});
-  }
+  const demoNames=[
+   'Tara Naluri Senja','Galih Banyu Rimba','Svara Kirana Pagi','Tegar Bumi Arta','Dara Embun Lestari',
+   'Ranu Awan Sagara','Ayla Sasmaya Bulan','Nala Pijar Nusa','Nara Arunika Pradipta','Raka Aksara Langit'
+  ];
+  students.push(...demoNames.slice(students.length,scores.length).map(full_name=>({full_name,email:'—'})));
  }
  const description=scores
-  ?'Kolom Points menampilkan poin simulasi. Baris Member contoh melengkapi tampilan hingga 10 baris.'
+  ?'Kolom Points menampilkan poin simulasi. Nama pada baris tanpa email dan tanggal bergabung adalah nama fiktif.'
   :'Data pribadi yang ditampilkan di area admin hanya digunakan untuk operasional Eco-Point.';
  const rows=students.map((student,i)=>{
   const points=scores ? (scores[i]??'—') : student.points;
